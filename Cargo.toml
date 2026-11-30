@@ -40,7 +40,7 @@ chrono = { version = "0.4", features = ["serde"] }
 model2vec-rs = { version = "0.4", default-features = false, features = ["onig"] }
 
 # v0.5: Plugin system
-wasmtime = "36.0.19"
+wasmtime = "50.0.1"
 libloading = { version = "0.8", optional = true }
 
 # Utilities
