@@ -43,11 +43,6 @@ def used(es):
 def say(event, text):
     print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}))
 
-def clean(s):
-    s = re.sub(r"(?i)(api[_-]?key|token|secret|password|authorization)(\W+)(bearer\s+)?\S+", r"\1\2<redacted>", s)
-    s = re.sub(r"\b(sk-|ghp_|github_pat_|AKIA)[\w-]{8,}", "<redacted>", s)
-    return s[:300]
-
 def call(tool, args):
     msgs = [
         {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "koala-handoff", "version": "0.1.0"}}},
@@ -97,23 +92,21 @@ def main(mode):
             urgent = "Stop new work and hand off now." if level > 1 else "Hand off now, then continue."
             say(d.get("hook_event_name", "PostToolUse"), "Context is about %d%% full. %s Follow the Handoff section of the koala-handoff skill for project %s." % (frac * 100, urgent, name))
         return
-    asked, files, fails, saved = "", [], [], False
+    files, errors, saved = [], 0, False
     for e in es:
         for b in blocks(e):
             kind = b.get("type")
-            if e.get("type") == "user" and kind == "text" and not e.get("isMeta"):
-                asked = b["text"]
-            elif kind == "tool_use":
+            if kind == "tool_use":
                 saved = saved or b["name"].endswith("create_handoff")
                 f = b.get("input", {}).get("file_path")
                 if f and b["name"] in ("Edit", "Write", "MultiEdit") and f not in files:
                     files.append(f)
             elif kind == "tool_result" and b.get("is_error"):
-                fails.append(clean(json.dumps(b.get("content"))))
+                errors += 1
     if not saved:
         call("create_handoff", {"project": name,
-            "summary": "AUTOMATIC snapshot before compaction (not written by the agent, unverified).\nLast request: %s\nFiles edited: %s\nRecent tool errors: %s" % (clean(asked), ", ".join(files[-20:]) or "none", " | ".join(fails[-5:]) or "none"),
-            "next_step": "Check the files above against the last request, then continue."})
+            "summary": "AUTOMATIC snapshot before compaction (not written by the agent, unverified).\nFiles edited with edit tools (may be incomplete): %s\nTool errors: %d" % (", ".join(files[-20:]) or "none recorded", errors),
+            "next_step": "Check the listed files and git status before continuing."})
     if os.path.exists(mark):
         os.remove(mark)
 
