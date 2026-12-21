@@ -1,0 +1,6 @@
+{"hooks":{
+"SessionStart":[{"hooks":[{"type":"command","command":"python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/koala.py\" start","timeout":15}]}],
+"UserPromptSubmit":[{"hooks":[{"type":"command","command":"python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/koala.py\" watch","timeout":15}]}],
+"PostToolUse":[{"matcher":"*","hooks":[{"type":"command","command":"python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/koala.py\" watch","timeout":15}]}],
+"PreCompact":[{"hooks":[{"type":"command","command":"python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/koala.py\" compact","timeout":90}]}]
+}}

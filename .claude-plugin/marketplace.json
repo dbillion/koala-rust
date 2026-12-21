@@ -1,0 +1,1 @@
+{"name":"koala-rust","description":"Claude Code plugins for koala-rust","owner":{"name":"dbillion"},"plugins":[{"name":"koala-handoff","source":"./plugins/claude-code/koala-handoff","description":"Agent handoffs and lessons in koala-rust memory"}]}
