@@ -1,0 +1,1 @@
+{"mcpServers":{"koala-rust":{"command":"${HOME}/.cargo/bin/koala-rust","args":["--serve"],"env":{"KOALA_STATE_DIR":"${HOME}/.koala"}}}}
